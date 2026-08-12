@@ -1,5 +1,5 @@
 import { IUser, UserModel } from "../../model/user.modal.ts";
-import { IUserRepository } from "../interfaces/IUserRepository";
+import { IUserRepository } from "../interfaces/IUserRepository.ts";
 
 export class MongoUserRepository implements IUserRepository {
 
