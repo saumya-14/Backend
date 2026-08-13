@@ -3,8 +3,10 @@ import { Router } from "express";
 import { ConversationController } from "../controller/conversation.controller.js";
 import { ConversationService } from "../services/conversation.service.js";
 import { MongoConversationRepository } from "../repository/mongob/MongoConversationRepository.js";
+import {validate} from "../../../middleware/validate.js";
+import { createConversationSchema, updateConversationSchema } from "../validation/conversation.validation.js";
 
-const router = Router();
+const conversationrouter = Router();
 
 // Dependency Injection
 const conversationRepository =
@@ -22,7 +24,7 @@ const conversationController =
 // POST /conversations
 // ======================================================
 
-router.post("/conversations", async (req, res) => {
+conversationrouter.post("/conversations", validate(createConversationSchema), async (req, res) => {
     try {
         const conversation =
             await conversationController.createConversation(req.body);
@@ -33,6 +35,7 @@ router.post("/conversations", async (req, res) => {
 
         res.status(500).json({
             error: "Internal Server Error",
+               
         });
     }
 });
@@ -43,7 +46,7 @@ router.post("/conversations", async (req, res) => {
 // GET /conversations/:conversationId
 // ======================================================
 
-router.get("/conversations/:conversationId", async (req, res) => {
+conversationrouter.get("/conversations/:conversationId", async (req, res) => {
     try {
         const conversation =
             await conversationController.findById(
@@ -72,7 +75,7 @@ router.get("/conversations/:conversationId", async (req, res) => {
 // GET /users/:userId/conversations
 // ======================================================
 
-router.get("/users/:userId/conversations", async (req, res) => {
+conversationrouter.get("/users/:userId/conversations", async (req, res) => {
     try {
         const conversations =
             await conversationController.findByUserId(
@@ -95,7 +98,7 @@ router.get("/users/:userId/conversations", async (req, res) => {
 // POST /conversations/:conversationId/participants
 // ======================================================
 
-router.post(
+conversationrouter.post(
     "/conversations/:conversationId/participants",
     async (req, res) => {
         try {
@@ -130,7 +133,7 @@ router.post(
 // DELETE /conversations/:conversationId/participants/:userId
 // ======================================================
 
-router.delete(
+conversationrouter.delete(
     "/conversations/:conversationId/participants/:userId",
     async (req, res) => {
         try {
@@ -163,13 +166,14 @@ router.delete(
 // PATCH /conversations/:conversationId
 // ======================================================
 
-router.patch(
+conversationrouter.patch(
     "/conversations/:conversationId",
+    validate(updateConversationSchema),
     async (req, res) => {
         try {
             const conversation =
                 await conversationController.updateConversation(
-                    req.params.conversationId,
+                    req.params.conversationId as string,
                     req.body
                 );
 
@@ -196,7 +200,7 @@ router.patch(
 // DELETE /conversations/:conversationId
 // ======================================================
 
-router.delete(
+conversationrouter.delete(
     "/conversations/:conversationId",
     async (req, res) => {
         try {
@@ -225,4 +229,4 @@ router.delete(
 );
 
 
-export default router;
+export default conversationrouter;
