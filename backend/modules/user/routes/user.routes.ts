@@ -1,14 +1,16 @@
 import {Router} from 'express';
 import {UserController} from '../controller/user.controller.ts';
 import { UserService } from '../service/user.service.ts';
-import { MongoUserRepository } from '../repository/mongod/MongoUserRepository.ts';
+import { MongoUserRepository } from '../repository/mongodb/MongoUserRepository.ts';
+import { validate } from '../../../middleware/validate.ts';
+import { createUserSchema, updateUserSchema } from '../validation/user.validation.ts';
 
 const router = Router();
 const userRepository = new MongoUserRepository();
 const userService = new UserService(userRepository);
 const userController = new UserController(userService);
 
-router.post('/users', async (req, res) => {
+router.post('/users',validate(createUserSchema), async (req, res) => {
     try {
         const userData = req.body;
         const user = await userController.createUser(userData);
@@ -69,9 +71,9 @@ router.get('/users/username/:username', async (req, res) => {
     }
 });
 
-router.put('/users/:id', async (req, res) => {
+router.put('/users/:id', validate(updateUserSchema), async (req, res) => {
     try {
-        const userId = req.params.id;
+        const userId = req.params.id as string;
         const userData = req.body;
         const updatedUser = await userController.updateUser(userId, userData);
         if (updatedUser) {
